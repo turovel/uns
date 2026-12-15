@@ -1,0 +1,20 @@
+{
+  "name": "local-rank-grid",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "engines": {
+    "node": ">=22"
+  },
+  "scripts": {
+    "start": "node --env-file-if-exists=.env rank-grid/server.mjs",
+    "build": "node rank-grid/build-site.mjs",
+    "hvac": "node --env-file-if-exists=.env hvac/cli.mjs",
+    "test": "node --test hvac/research.test.mjs",
+    "golden": "node hvac/golden-check.mjs"
+  },
+  "dependencies": {
+    "exceljs": "^4.4.0",
+    "playwright-core": "1.65.2"
+  }
+}

@@ -1,0 +1,97 @@
+<!doctype html>
+<html lang="ru">
+  <head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <meta name="referrer" content="strict-origin-when-cross-origin">
+    <title>Геосетка Манхэттена</title>
+    <link rel="icon" href="/icon.svg" type="image/svg+xml">
+    <link rel="stylesheet" href="/style.css">
+    <script type="module" src="/weekly.mjs"></script>
+  </head>
+  <body>
+    <header class="topbar">
+      <div class="topbar-inner">
+        <a class="brand weekly-back" href="/"><img src="/icon.svg" alt="" width="33" height="33"> Локальный поиск</a>
+        <nav class="weekly-nav" aria-label="Режимы геосетки">
+          <a class="text-button weekly-back" href="/?group=1" id="weekly-comparison-link" hidden>Карта карточек</a>
+          <a class="text-button weekly-back" href="/index.html">Разовый замер</a>
+        </nav>
+      </div>
+    </header>
+    <main class="page">
+      <div class="intro">
+        <h1>Геосетка Манхэттена</h1>
+        <p>Позиции по Манхэттену, даунтауну Бруклина, даунтауну Джерси-Сити и Хобокену.</p>
+      </div>
+      <div class="workspace">
+        <div class="weekly-controls">
+          <form class="card settings" id="weekly-form">
+            <h2 id="weekly-search-title">Проверить компанию</h2>
+            <div class="field">
+              <label for="weekly-query">Поисковая фраза</label>
+              <select id="weekly-query" disabled></select>
+            </div>
+            <div class="field" id="weekly-single-card">
+              <label for="weekly-target">Place ID или ссылка на карточку</label>
+              <input id="weekly-target" placeholder="ChIJ…" maxlength="4096" required spellcheck="false">
+            </div>
+            <ul class="weekly-card-list" id="weekly-card-group" aria-label="Карточки в сравнении" hidden></ul>
+            <div class="scan-actions">
+              <button type="submit" class="button primary" id="weekly-run" disabled>Показать позиции</button>
+              <button type="button" class="button secondary" id="weekly-refresh" disabled>Запустить замер</button>
+              <button type="button" class="button secondary" id="weekly-cancel" hidden>Остановить</button>
+            </div>
+            <progress class="scan-progress" id="weekly-progress" aria-label="Ход браузерного замера по двум запросам" hidden></progress>
+            <p class="hint" id="weekly-lookup-status" role="status">Проверяем состояние замера…</p>
+            <p class="hint" id="weekly-next" hidden></p>
+          </form>
+        </div>
+        <div class="results-column">
+          <section class="card map-card" aria-labelledby="weekly-map-title">
+            <div class="map-header">
+              <div>
+                <h2 id="weekly-map-title">Топ-50 в Google Maps</h2>
+                <p class="hint" id="weekly-map-info">Загружаем сетку…</p>
+              </div>
+              <button type="button" class="text-button" id="weekly-fit" disabled>Вся зона</button>
+            </div>
+            <div class="map-wrapper">
+              <div class="scan-map weekly-map" id="weekly-schematic" tabindex="0" aria-label="Схема недельной зоны"></div>
+              <div class="scan-map weekly-map" id="weekly-google-map" tabindex="0" aria-label="Карта недельной зоны Google Maps" hidden></div>
+            </div>
+            <div class="map-footer">
+              <div class="legend" aria-label="Обозначения позиций">
+                <span><i class="swatch top3"></i> 1–3</span>
+                <span><i class="swatch top10"></i> 4–10</span>
+                <span><i class="swatch top20"></i> <span id="weekly-depth-label">11–50</span></span>
+                <span><i class="swatch absent"></i> <span id="weekly-absent-label">Вне топ-50</span></span>
+                <span><i class="swatch weekly-unchecked"></i> Ещё нет замера</span>
+                <span><i class="swatch failed"></i> Не подтверждено</span>
+              </div>
+              <span class="google-attribution" translate="no">Google Maps</span>
+            </div>
+            <div class="point-detail" id="weekly-point" hidden>
+              <div class="point-detail-heading">
+                <div><strong id="weekly-point-title"></strong><span id="weekly-point-coordinates"></span><p class="hint" id="weekly-point-status" role="status"></p></div>
+                <button type="button" class="text-button" id="weekly-close-point">Закрыть</button>
+              </div>
+              <a class="point-map-link" id="weekly-point-map" target="_blank" rel="noopener noreferrer">Открыть район в Google Maps</a>
+              <div class="weekly-point-comparison" id="weekly-point-comparison" hidden>
+                <p id="weekly-point-winner"></p>
+                <ul class="weekly-card-list" id="weekly-point-cards" aria-label="Позиции карточек в точке"></ul>
+              </div>
+              <ol class="point-results weekly-point-results" id="weekly-results" aria-label="Сохранённые результаты по позиции" hidden></ol>
+            </div>
+          </section>
+          <section class="summary" aria-label="Сводка позиций по сетке" aria-live="polite">
+            <div class="card metric"><span id="weekly-found-label">Найдена в топ-50</span><strong id="weekly-found">—</strong></div>
+            <div class="card metric"><span id="weekly-first-label">На первом месте</span><strong id="weekly-top1">—</strong></div>
+            <div class="card metric"><span id="weekly-third-label">В топ-3</span><strong id="weekly-top3">—</strong></div>
+            <div class="card metric"><span>Лучшая позиция</span><strong id="weekly-best">—</strong></div>
+          </section>
+        </div>
+      </div>
+    </main>
+  </body>
+</html>

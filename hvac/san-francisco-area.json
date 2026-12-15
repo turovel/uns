@@ -1,0 +1,21 @@
+{
+  "name": "San Francisco",
+  "city": "San Francisco, CA",
+  "locality": "San Francisco",
+  "bounds": {
+    "south": 37.707,
+    "west": -122.518,
+    "north": 37.814,
+    "east": -122.35
+  },
+  "grid": {
+    "rows": 4,
+    "columns": 5
+  },
+  "keywords": [
+    "HVAC contractor",
+    "AC repair",
+    "heating contractor",
+    "furnace repair"
+  ]
+}

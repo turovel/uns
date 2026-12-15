@@ -1,0 +1,40 @@
+<!doctype html>
+<html lang="ru">
+  <head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>Настройка Google API и конфиденциальность</title>
+    <link rel="icon" href="/icon.svg" type="image/svg+xml">
+    <link rel="stylesheet" href="/style.css">
+  </head>
+  <body>
+    <main class="page info-page">
+      <a href="/index.html">Вернуться к разовому замеру</a>
+      <h1>Google API и конфиденциальность</h1>
+
+      <h2 id="setup">Как подключить подложку Google Maps</h2>
+      <p>Локальный браузерный замер работает без ключа. Ключ нужен для подложки карты, поиска адреса и поиска карточки по названию.</p>
+      <ol>
+        <li>В Google Cloud создайте проект с биллингом и включите Maps JavaScript API, Places API (New) и Geocoding API.</li>
+        <li>Создайте браузерный ключ. В ограничениях выберите «Веб-сайты», укажите адрес страницы проверки и разрешите три API из первого шага.</li>
+        <li>В разовом замере нажмите «Показать Google Maps» и вставьте ключ.</li>
+      </ol>
+      <p><a href="https://developers.google.com/maps/documentation/javascript/get-api-key">Создание ключа</a> · <a href="https://developers.google.com/maps/api-security-best-practices">Ограничение ключа</a> · <a href="https://developers.google.com/maps/documentation/javascript/demo-key">Пробный Maps Demo Key</a></p>
+
+      <h2>Что означает позиция</h2>
+      <p>Порядковый номер карточки среди первых 50 обычных результатов Google Maps для конкретной фразы и точки.</p>
+      <p>Число первых мест показывает, в скольких проверенных точках карточка была первой. Для оценки площади нужно изучать выдачу и между точками. Ссылка под результатом точки открывает этот район в Google Maps для ручной сверки той же фразы.</p>
+      <p>Поиск карточки по названию использует Text Search Pro. Загрузка карты и поиск адреса учитываются отдельно. <a href="https://developers.google.com/maps/billing-and-pricing/pricing">Тарифы Google Maps Platform</a></p>
+
+      <h2>Браузерный замер Google Maps</h2>
+      <p>Локальный сервер запускает отдельную сессию Chrome без аккаунта для каждой фразы и точки. Он задаёт геолокацию, центр карты и масштаб 16. Точки проверяются параллельно, до 10 одновременно при достаточной свободной памяти.</p>
+
+      <h2 id="terms">Условия использования</h2>
+      <p>Приложение включает функции и данные Google Maps. Их использование регулируется <a href="https://maps.google.com/help/terms_maps/">дополнительными условиями Google Maps и Google Планета Земля</a> и <a href="https://policies.google.com/privacy">политикой конфиденциальности Google</a>. Для проектов с платёжным адресом в ЕЭЗ действуют <a href="https://developers.google.com/maps/comms/eea/places">отдельные условия Google</a>.</p>
+
+      <h2 id="privacy">Конфиденциальность</h2>
+      <p>При подключении подложки браузер отправляет Google ключ и адреса или названия, которые вы ищете. Ключ из окна подключения хранится в памяти вкладки, как и результаты разовых замеров. Сохранённые шаблоны оставляют в браузере параметры сетки, поисковые фразы и Place ID.</p>
+      <p>В браузерном режиме Chrome передаёт Google поисковую фразу и подставленные координаты точки. Сессия закрывается после её проверки.</p>
+    </main>
+  </body>
+</html>

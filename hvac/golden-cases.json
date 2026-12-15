@@ -1,0 +1,53 @@
+{
+  "about": "Эталонные карточки. Владельцы и число отзывов проверены вручную. Если правка ломает хотя бы один кейс, правка считается неудачной.",
+  "cases": [
+    {
+      "place_id": "ChIJbcJtkWd_j4ARYJluUCzUjX8",
+      "name": "Max Electric",
+      "owner": "Rashchepkin",
+      "note": "CSLB 1148391, Maksim Rashchepkin заявил долю не менее 10%, данные на 09.12.2026."
+    },
+    {
+      "place_id": "ChIJbcJtkWd_j4ARYJluUCzUjX8",
+      "name": "Max Electric",
+      "owner": "Ibragimov",
+      "note": "CSLB 1148391, Rauf Ibragimov заявил долю не менее 10%, данные на 09.12.2026."
+    },
+    {
+      "place_id": "ChIJfQ4mWQSHhYARB_cetzo-brQ",
+      "name": "Quality Appliance Repair San Francisco LLC",
+      "owner": "Karpynets",
+      "note": "BBB 1116-881998 называет Oleg Karpynets владельцем. Номер на сайте компании общий. Прогон 2026-12-10-sf-run5, Codex."
+    },
+    {
+      "place_id": "ChIJ1fgJU0WBhYAR4iUxwrwU5lA",
+      "name": "Galaxy Heating & Air Conditioning",
+      "owner": "Ron Borisov",
+      "note": "CSLB 1076868: qualifying individual с долей ≥10%; Diamond Certified называет владельцем"
+    },
+    {
+      "place_id": "ChIJ8yKcAxJ_j4ARtSLys9Dk_Is",
+      "name": "Next HVAC and Appliance repair",
+      "owner": "Shishov",
+      "note": "Aleksandr Shishov, страница About на сайте компании"
+    },
+    {
+      "place_id": "ChIJAz0Uw99-j4ARb_jR0VuQBio",
+      "name": "Pacific Radiant Heat & Construction",
+      "owner": "Ruffer",
+      "note": "Matthew Ruffer, страница About Us"
+    },
+    {
+      "place_id": "ChIJlytGd1V-j4AR2mjAEabBAhk",
+      "name": "Cabrillo Plumbing, Heating & Air",
+      "min_review_share": 0.98,
+      "note": "1210 отзывов в карточке; прежняя выгрузка остановилась на 1180"
+    },
+    {
+      "place_id": "ChIJ-bzRYMJZwokRBwtC5yGZi8w",
+      "name": "Manhattan HVAC & Appliance Repair Inc",
+      "owner": "Kositsyn",
+      "note": "Проверяется принадлежность компании. Для проверки конкретного телефона задайте owner_phone в локальной копии эталона."
+    }
+  ]
+}

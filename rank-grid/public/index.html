@@ -1,0 +1,219 @@
+<!doctype html>
+<html lang="ru">
+  <head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <meta name="referrer" content="strict-origin-when-cross-origin">
+    <meta name="description" content="Проверка позиций компании в Google Maps и Google Places по сетке координат.">
+    <title>Геосетка Google Maps</title>
+    <link rel="icon" href="/icon.svg" type="image/svg+xml">
+    <link rel="stylesheet" href="/style.css">
+    <script type="module" src="/app.mjs"></script>
+  </head>
+  <body>
+    <header class="topbar">
+      <div class="topbar-inner">
+        <div class="brand"><img src="/icon.svg" alt="" width="33" height="33"> Локальный поиск</div>
+        <div class="mode-label" id="header-mode" data-mode="demo">Демо-режим</div>
+      </div>
+    </header>
+
+    <main class="page">
+      <div class="intro">
+        <h1>Геосетка позиций</h1>
+        <p>Посмотрите, на каком месте показывается ваша компания в разных точках района.</p>
+      </div>
+
+      <div class="workspace">
+        <form class="card settings" id="scan-form">
+          <h2>Параметры проверки</h2>
+
+          <div class="field">
+            <label for="keyword">Поисковые запросы</label>
+            <textarea id="keyword" name="keyword" rows="3" maxlength="4096" required aria-describedby="keyword-help">HVAC contractor</textarea>
+            <p class="hint" id="keyword-help">По одной фразе в строке, до шести.</p>
+            <div class="presets" aria-label="Примеры запросов">
+              <button type="button" class="chip" data-keyword="HVAC contractor" aria-pressed="true">HVAC contractor</button>
+              <button type="button" class="chip" data-keyword="AC repair" aria-pressed="false">AC repair</button>
+            </div>
+          </div>
+
+          <div class="field">
+            <label for="target" id="target-label">Демо-компания</label>
+            <input id="target" name="target" value="Demo HVAC Austin" required maxlength="4096" aria-describedby="target-help">
+            <p class="hint" id="target-help">Условная карточка для примера.</p>
+            <p class="hint" id="selected-business" hidden></p>
+            <div class="company-actions" id="company-actions" hidden>
+              <button type="button" class="text-button" id="find-business">Найти карточку по названию</button>
+            </div>
+          </div>
+
+          <div class="field">
+            <label for="spacing">Шаг сетки</label>
+            <div class="units">
+              <input id="spacing" name="spacing" type="number" value="500" min="1" step="1" required aria-describedby="grid-meta">
+              <span aria-hidden="true">м</span>
+            </div>
+            <p class="hint" id="grid-meta" aria-live="polite"></p>
+          </div>
+
+          <fieldset class="field mode-field">
+            <legend id="scan-mode-legend">Источник результатов</legend>
+            <div class="segmented" id="scan-mode-options">
+              <label><input type="radio" name="mode" value="demo" checked><span>Демо</span></label>
+              <label><input type="radio" name="mode" value="live" id="live-mode" disabled><span>Google API</span></label>
+              <label id="browser-mode-option" hidden><input type="radio" name="mode" value="browser" aria-label="Google Maps · браузер" disabled><span>Браузер</span></label>
+            </div>
+            <p id="mode-help" class="hint">Позиции в демо вымышлены.</p>
+            <button type="button" class="button secondary connect-google" id="connect-google">Подключить Google API</button>
+          </fieldset>
+          <a class="weekly-entry" id="weekly-buffer-link" href="/" hidden>Недельный буфер <span aria-hidden="true">→</span></a>
+
+          <div class="scan-actions">
+            <button type="submit" class="button primary run-scan">Проверить позиции</button>
+            <button type="button" class="button secondary cancel-scan" hidden>Остановить</button>
+          </div>
+          <progress id="browser-progress" class="scan-progress" aria-label="Ход замера в Google Maps" hidden></progress>
+          <p id="scan-status" class="scan-status" role="status" aria-live="polite" hidden></p>
+          <details class="saved-settings">
+            <summary>Шаблоны замеров</summary>
+            <label for="preset-name" class="sr-only">Название шаблона</label>
+            <input id="preset-name" maxlength="80" placeholder="Название шаблона">
+            <button type="button" class="button secondary" id="save-preset">Сохранить настройки</button>
+            <div class="preset-list" id="preset-list" hidden>
+              <label for="saved-preset" class="sr-only">Сохранённый шаблон</label>
+              <select id="saved-preset"></select>
+              <div class="preset-actions">
+                <button type="button" class="button secondary" id="apply-preset">Загрузить</button>
+                <button type="button" class="text-button" id="delete-preset">Удалить</button>
+              </div>
+            </div>
+            <p class="hint" id="preset-status" role="status" hidden></p>
+          </details>
+        </form>
+
+        <div class="results-column">
+          <section class="card map-card" aria-labelledby="map-title">
+            <div class="map-header">
+              <div>
+                <h2 id="map-title">Карта позиций</h2>
+                <p id="map-instruction" class="hint" aria-live="polite">Выберите район для проверки.</p>
+              </div>
+              <div class="map-actions">
+                <button type="button" id="fit-zone" class="text-button" hidden>Показать зону</button>
+                <button type="button" id="edit-points" class="text-button" aria-pressed="false" hidden>Точки</button>
+                <button type="button" id="draw-zone" class="button secondary" aria-pressed="false">Выбрать зону</button>
+              </div>
+            </div>
+
+            <div class="map-wrapper">
+              <div id="map" class="scan-map" aria-label="Схема координат для выбора зоны" tabindex="0"></div>
+              <div id="google-map" class="scan-map" aria-label="Google Maps для выбора зоны проверки" tabindex="0" hidden></div>
+              <div class="place-search">
+                <form id="place-search-form" class="place-search-form" role="search">
+                  <label for="place-search-input" class="sr-only">Город, адрес или координаты</label>
+                  <div class="place-search-box">
+                    <svg aria-hidden="true" width="17" height="17" viewBox="0 0 24 24" fill="none"><circle cx="10.8" cy="10.8" r="6.4" stroke="currentColor" stroke-width="2"/><path d="m16 16 4 4" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg>
+                    <input type="search" id="place-search-input" placeholder="Координаты" maxlength="150" required>
+                  </div>
+                  <button type="submit" class="button search-button">Найти</button>
+                </form>
+                <div id="place-search-results" class="search-results" aria-live="polite" hidden></div>
+              </div>
+            </div>
+
+            <div class="map-footer">
+              <div class="legend" aria-label="Обозначения позиций">
+                <span><i class="swatch top3"></i> 1–3</span>
+                <span><i class="swatch top10"></i> 4–10</span>
+                <span><i class="swatch top20"></i> <span id="legend-depth">11–20</span></span>
+                <span><i class="swatch absent"></i> <span id="legend-absent">Вне топ-20</span></span>
+                <span><i class="swatch failed"></i> Ошибка</span>
+              </div>
+              <span id="map-label" class="map-label">Ожидание проверки</span>
+            </div>
+            <div class="point-detail" id="point-detail" hidden>
+              <div class="point-detail-heading">
+                <div role="status"><strong id="point-title"></strong><span id="point-coordinates"></span><p class="hint" id="point-note" hidden></p></div>
+                <button type="button" class="text-button" id="close-point">Закрыть</button>
+              </div>
+              <a class="point-map-link" id="point-maps-link" target="_blank" rel="noopener noreferrer" hidden>Открыть район в Google Maps</a>
+              <ol class="point-results" id="point-results" aria-label="Результаты поиска в точке" hidden></ol>
+              <p class="google-attribution" id="point-source" translate="no" hidden>Google Maps</p>
+            </div>
+          </section>
+
+          <button type="submit" form="scan-form" class="button primary run-scan mobile-run">Проверить позиции</button>
+          <button type="button" class="button secondary cancel-scan mobile-run" hidden>Остановить</button>
+
+          <section class="summary" aria-label="Итоги проверки" aria-live="polite">
+            <div class="card metric"><span>Точек в сетке</span><strong id="metric-points">—</strong></div>
+            <div class="card metric"><span>В топ-3</span><strong id="metric-top3">—</strong><small id="metric-top3-pct"></small></div>
+            <div class="card metric"><span>В топ-10</span><strong id="metric-top10">—</strong><small id="metric-top10-pct"></small></div>
+            <div class="card metric"><span>Лучшая позиция</span><strong id="metric-best">—</strong></div>
+          </section>
+          <p class="hint coverage" id="coverage" aria-live="polite" hidden></p>
+          <p class="hint coverage" id="method-note" hidden>Для каждой точки Places Text Search получает круг радиусом <span id="bias-radius"></span> как подсказку, где искать. Выдача в Google Maps может отличаться. Доли считаются по проверенным точкам.</p>
+          <p class="hint coverage" id="browser-method-note" hidden>Chrome открывает чистую сессию для каждой фразы и точки. Он задаёт центр карты и геолокацию, затем считает место среди обычных результатов Google Maps.</p>
+          <section class="card insights" id="insights" aria-labelledby="insights-title" hidden>
+            <div class="insights-heading">
+              <h2 id="insights-title">Анализ замера</h2>
+              <div class="insights-tabs" aria-label="Разделы анализа">
+                <button type="button" class="chip" data-insight="queries" aria-pressed="true">Запросы</button>
+                <button type="button" class="chip" data-insight="competitors" aria-pressed="false">Конкуренты</button>
+                <button type="button" class="chip" data-insight="history" aria-pressed="false">Сравнение замеров</button>
+              </div>
+            </div>
+            <div id="insight-content"></div>
+            <p class="google-attribution" id="insight-source" translate="no" hidden>Google Maps</p>
+          </section>
+        </div>
+      </div>
+      <footer class="site-footer"><a href="/info.html">Настройка, условия и конфиденциальность</a></footer>
+    </main>
+
+    <dialog id="scan-dialog" aria-labelledby="scan-title">
+      <form method="dialog">
+        <h2 id="scan-title">Запустить запросы к Google Places?</h2>
+        <p id="scan-description"></p>
+        <div class="dialog-actions">
+          <button class="button secondary" value="cancel" autofocus>Отмена</button>
+          <button class="button primary" value="confirm">Запустить</button>
+        </div>
+      </form>
+    </dialog>
+
+    <dialog id="connect-dialog" aria-labelledby="connect-title">
+      <form method="dialog" id="connect-form">
+        <h2 id="connect-title">Подключение Google API</h2>
+        <p>Понадобится браузерный ключ Google Cloud. Разрешите ему работать на <strong id="key-origin"></strong> и включите Maps JavaScript API, Places API (New) и Geocoding API.</p>
+        <div class="field">
+          <label for="browser-key">Браузерный API-ключ</label>
+          <input id="browser-key" type="password" autocomplete="off" required maxlength="160" spellcheck="false" aria-describedby="key-help">
+          <p class="hint" id="key-help">Ключ действует в этой вкладке до её обновления. Он передаётся только Google.</p>
+        </div>
+        <p class="hint"><a href="/info.html#setup" target="_blank" rel="noopener">Как получить и ограничить ключ</a></p>
+        <div class="dialog-actions">
+          <button type="button" class="button secondary" id="cancel-connect">Отмена</button>
+          <button type="submit" class="button primary">Подключить</button>
+        </div>
+      </form>
+    </dialog>
+
+    <dialog id="business-dialog" aria-labelledby="business-title">
+      <h2 id="business-title">Найти карточку компании</h2>
+      <form id="business-form">
+        <div class="field">
+          <label for="business-query">Название и город</label>
+          <input id="business-query" required maxlength="150" placeholder="Например, название компании, Austin">
+          <p class="hint">Поиск по названию использует Google Places Text Search Pro.</p>
+        </div>
+        <div class="dialog-actions">
+          <button type="button" class="button secondary" id="close-business">Закрыть</button>
+          <button type="submit" class="button primary" id="search-business">Найти</button>
+        </div>
+      </form>
+      <div id="business-results" class="search-results" aria-live="polite" hidden></div>
+    </dialog>
+  </body>
+</html>

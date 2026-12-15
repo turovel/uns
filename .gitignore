@@ -1,0 +1,15 @@
+.env
+.env.*
+!.env.example
+dist/
+node_modules/
+.rank-cache/
+/hvac-runs/
+*.tmp
+rank-grid/.openai/
+*.log
+*.xlsx
+*.csv
+*.pem
+*.key
+*.pfx
